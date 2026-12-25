@@ -39,7 +39,7 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
   const link = (o: Record<string, string | number | undefined>) => ({ pathname: "/explore", query: Object.fromEntries(Object.entries({ q, tag: sp.tag, lang: sp.lang, sort, ...o }).filter(([, v]) => v)) });
   const pages = Math.ceil(total / PAGE);
   return (
-    <div className="mx-auto w-full max-w-[1190px] px-4 pb-20 sm:px-8">
+    <div className="mx-auto w-full max-w-[1320px] px-4 pb-20 pt-10 sm:px-8 sm:pt-12">
       <PageHeader
         title="Explore"
         sub={<>Public pastes from the community.{sp.tag && <> Tagged <span className="text-rose">#{sp.tag}</span>.</>}</>}

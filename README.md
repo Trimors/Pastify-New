@@ -2,7 +2,7 @@
 
 **Paste. Share. Earn.** A pastebin where creators earn from every unique view of their pastes, at published rates.
 
-Engineered by Trimors Technologies.
+Engineered by Parallel7.
 
 ## What's in this version
 
@@ -34,6 +34,8 @@ Engineered by Trimors Technologies.
 - Chart for today (hourly), 7 / 28 / 90 days and all time; switch between views, paid views and earnings
 - Breakdowns: top content, countries, sources (direct / links / search / social), referring sites, devices, browsers
 - Per-paste analytics page
+- Realtime (`/dashboard/realtime`): live view counts and the last 24 hours of visitors, refreshed every 15 seconds
+- Profile hub (`/profile`): balance, paste and view totals, shortcuts to every account page, invite link
 - Vault: best performing (by views, paid views or earnings), searchable / sortable / paged table with 14-day sparklines, folder filter
 - Earnings: available, in progress, paid out, lifetime; cashout requests; payout method (PayPal, USDT TRC-20, Bitcoin, Litecoin); daily activity log
 - Referrals: custom link `/r/yourcode`, 5% commission paid by Pastify, referred-user table
@@ -42,25 +44,18 @@ Engineered by Trimors Technologies.
 
 **Public site**
 - "Moving from Paster" page (`/switch`) with a move guide and a dated side-by-side comparison, linked from the home page and footer
-- Landing page, Explore (search, language, tags, newest / trending), creator profiles `/u/name`
+- Home page is the editor (writing card plus a settings panel), Explore (search, language, tags, newest / trending), creator profiles `/u/name`
+- Leaderboard (`/race`): creator races ranked by paid-view earnings in a time window, with prizes; creators can hide their name in Settings
 - Earn page with the **public rate table** and payout rules, Pricing, API docs
 - Terms, Privacy, Content policy, Report abuse form
 - `robots.txt` and `sitemap.xml`
-
-**Visitor Premium (Paddle)**
-- `/premium`: 1 month $9.99, 3 months $6.99/mo ($20.97), 12 months $2.99/mo ($35.88). Premium members see no ads
-- Earning pastes show "Remove ads with Premium", which credits the creator; creators also get a `/premium?ref=code` link
-- Creators get **50%** of the plan price (before tax; Pastify pays Paddle's fee) on each sale and renewal, **70%** from their 6th sale of the UTC day
-- Attribution is signed, so a buyer can't redirect the share to themselves; buyers can't earn on their own purchases
-- Refunds and chargebacks take back the share in proportion; a full refund ends access
-- Webhook (`/api/paddle/webhook`) checks Paddle's signature and ignores repeated events
-- Buyers manage or cancel in Settings (Paddle customer portal); creators see sales, today's rate and their link under Premium sales
 
 **Admin** (`/admin`, for accounts with the ADMIN role)
 - Pending cashouts: mark paid, or reject with a reason (money goes back to the creator's balance)
 - Abuse reports: remove content or dismiss
 - Users: search, suspend / restore, balance adjustments
 - Content: search and remove / restore any paste
+- Races: create a race (dates and prizes) and pay prizes into winners' balances with one click, once
 
 **REST API** (`/api/v1`, bearer key, 120 requests/minute): `me`, `stats`, and full create / read / update / delete for pastes. Docs at `/docs/api`.
 
@@ -124,17 +119,6 @@ Behind Cloudflare instead, use `IP_HEADER=cf-connecting-ip` and `GEO_HEADER=cf-i
 
 **Important:** `GEO_HEADER` must be a header your host sets and visitors can't. If it's unset, every visitor is paid at the "rest of world" rate.
 
-## Set up Paddle (Premium)
-
-1. Create a Paddle account and start in **sandbox**.
-2. Catalog → Products: create "Pastify Premium" with three recurring USD prices: $9.99 every month, $20.97 every 3 months, $35.88 every year. Copy each price id (`pri_…`).
-3. Developer tools → Authentication: create a **client-side token** and an **API key**.
-4. Developer tools → Notifications: add a destination `https://your-domain/api/paddle/webhook` with the events `transaction.completed`, `subscription.created`, `subscription.updated`, `subscription.canceled`, `adjustment.created`, `adjustment.updated`. Copy its secret key.
-5. Put the values in the `PADDLE_*` environment variables (see `.env.example`) and redeploy.
-6. Test with Paddle's sandbox test cards, then switch `NEXT_PUBLIC_PADDLE_ENV` to `production` with live keys.
-
-Until these are set, `/premium` shows the plans with "Coming soon" and pastes don't show the Premium link.
-
 ## Business settings to review before launch
 
 - **Set an ad script before turning on earnings.** Earning pastes pay creators per view whether or not an ad is shown. Set `NEXT_PUBLIC_AD_SCRIPT_URL` so the views you pay for also earn you money.
@@ -146,7 +130,6 @@ All in `src/lib/config.ts`:
 
 Also review:
 - The legal pages in `src/app/(site)/legal/[page]/page.tsx` are a starting point written for this product. Have them checked by a lawyer for your country before launch.
-- The **refund policy** in the Terms (14 days, written as a placeholder) and Premium wording. Paddle reviews these before approving your account.
 - Payouts are **manual**: admins send the money (PayPal / wallet), then press "Mark paid".
 
 ## Not built yet (next steps)

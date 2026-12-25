@@ -73,8 +73,6 @@ model User {
   referrals         User[]        @relation("Referrals")
   payoutMethod      String?
   payoutDestination String?
-  /// Visitor Premium: no ads until this time.
-  premiumUntil      DateTime?
   /// Creators can hide their name on the public leaderboard (shown as "Anonymous creator").
   showOnLeaderboard Boolean       @default(true)
   emailOnPayout     Boolean       @default(true)
@@ -87,8 +85,6 @@ model User {
   pastes   Paste[]
   folders  Folder[]
   templates Template[]
-  subscriptions Subscription[] @relation("SubscriptionBuyer")
-  redemptions   PremiumRedemption[]
   ledger   LedgerEntry[]
   payouts  Payout[]
 }
@@ -248,51 +244,6 @@ model Template {
   @@index([userId, updatedAt])
 }
 
-/// A Paddle subscription for visitor Premium.
-model Subscription {
-  id               String    @id // Paddle subscription id (sub_…)
-  userId           String
-  user             User      @relation("SubscriptionBuyer", fields: [userId], references: [id], onDelete: Cascade)
-  /// Creator credited for this subscription's sales and renewals (null = no creator).
-  creatorId        String?
-  paddleCustomerId String?
-  plan             String
-  status           String
-  currentPeriodEnd DateTime?
-  cancelAt         DateTime?
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
-
-  @@index([userId])
-  @@index([creatorId])
-}
-
-/// One paid Premium transaction (first payment or renewal) and the creator's share of it.
-model PremiumSale {
-  id              String   @id // Paddle transaction id (txn_…)
-  subscriptionId  String?
-  buyerId         String?
-  creatorId       String?
-  plan            String
-  renewal         Boolean  @default(false)
-  currency        String
-  grossCents      Int
-  netCents        Int
-  sharePct        Int
-  shareMicros     BigInt
-  refundedMicros  BigInt   @default(0)
-  createdAt       DateTime @default(now())
-
-  @@index([creatorId, createdAt])
-}
-
-/// Paddle webhook ids already processed, so retries are ignored.
-model WebhookEvent {
-  id         String   @id
-  type       String
-  receivedAt DateTime @default(now())
-}
-
 /// A leaderboard race: creators ranked by what they earn between startsAt and endsAt.
 model Race {
   id          String    @id @default(cuid())
@@ -309,26 +260,3 @@ model Race {
   @@index([startsAt, endsAt])
 }
 
-/// A gift code that adds days of visitor Premium.
-model PremiumCode {
-  id          String              @id @default(cuid())
-  code        String              @unique
-  days        Int
-  maxUses     Int                 @default(1)
-  uses        Int                 @default(0)
-  expiresAt   DateTime?
-  note        String?
-  createdAt   DateTime            @default(now())
-  redemptions PremiumRedemption[]
-}
-
-model PremiumRedemption {
-  id        String      @id @default(cuid())
-  codeId    String
-  code      PremiumCode @relation(fields: [codeId], references: [id], onDelete: Cascade)
-  userId    String
-  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt DateTime    @default(now())
-
-  @@unique([codeId, userId])
-}

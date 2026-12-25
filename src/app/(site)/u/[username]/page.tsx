@@ -23,8 +23,8 @@ export default async function Profile({ params }: Props) {
     db.paste.aggregate({ where, _sum: { views: true } }),
   ]);
   return (
-    <div className="mx-auto w-full max-w-[1190px] px-4 pb-20 sm:px-8">
-      <div className="flex items-center gap-5 pt-10 sm:pt-14">
+    <div className="mx-auto w-full max-w-[1320px] px-4 pb-20 pt-10 sm:px-8 sm:pt-12">
+      <div className="flex items-center gap-5">
         <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-gradient text-2xl font-bold text-white">{(u.displayName || u.username)[0].toUpperCase()}</div>
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{u.displayName || u.username}</h1>

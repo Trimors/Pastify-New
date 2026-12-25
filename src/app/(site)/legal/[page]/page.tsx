@@ -12,9 +12,6 @@ const PAGES: Record<string, { title: string; body: [string, string][] }> = {
       ["Your content", `You own what you post. You give ${SITE_NAME} permission to store, display and deliver it so the service works. You are responsible for having the right to share it.`],
       ["Earning", `Creators earn for unique, human views of earning pastes at the rates on the Earn page. Rates can change; we post changes there first. Earnings from invalid traffic (bots, scripts, paid or incentivised clicks, self-clicks) are not paid and may be reversed.`],
       ["Payouts", `Cashouts are available from $${EARN.payoutMinimumUsd}. We aim to pay within ${EARN.payoutTargetDays} business days. We may ask you to verify your identity before paying. If we reject a cashout, the amount goes back to your balance and we tell you why.`],
-      ["Premium", "Premium is a subscription for visitors that removes ads. Paddle.com is our reseller and merchant of record: it processes payments, charges any tax and issues receipts. Plans renew automatically at the price shown at checkout until cancelled. You can cancel any time from Settings; you keep Premium until the end of the period you paid for."],
-      ["Refunds", "If Premium doesn't work for you, ask for a refund within 14 days of a payment and we'll refund it. Refunds are processed by Paddle. A full refund ends Premium access."],
-      ["Premium sales for creators", "Creators get 50% of the plan price (before tax) for Premium sales and renewals they bring in, and 70% from their 6th sale in a UTC day. Refunded or charged-back sales are taken back from the creator's balance in proportion."],
       ["Suspension", "We can suspend accounts that break these terms or the content policy. When we do, we tell you which rule was broken. Earnings from legitimate traffic before a suspension for unrelated reasons are still paid."],
       ["API", "Keep your API keys secret. Don't use the API to get around limits or to create content that breaks the content policy."],
       ["No warranty", `${SITE_NAME} is provided as is. We can't promise data will never be lost. Keep your own copies of anything important.`],
@@ -55,7 +52,7 @@ export default async function LegalPage({ params }: { params: Promise<{ page: st
   const p = PAGES[(await params).page];
   if (!p) notFound();
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pb-20 sm:px-8">
+    <div className="mx-auto w-full max-w-3xl px-4 pb-20 pt-10 sm:px-8 sm:pt-12">
       <PageHeader title={p.title} sub={`Last updated ${UPDATED}`} />
       <nav className="-mt-4 mb-8 flex flex-wrap gap-2 text-sm">
         {Object.entries(PAGES).map(([k, v]) => (

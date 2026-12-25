@@ -49,7 +49,7 @@ export default async function EditWithCodePage({ params, searchParams }: { param
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1190px] px-4 pb-16 pt-10 sm:px-8 sm:pt-14">
+    <div className="mx-auto w-full max-w-[1320px] px-4 pb-16 pt-10 sm:px-8 sm:pt-14">
       <p className="mb-4 text-sm text-muted">
         Editing <Link href={`/${slug}`} className="font-mono text-rose hover:underline">/{slug}</Link> with its edit code.
       </p>

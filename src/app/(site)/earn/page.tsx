@@ -6,7 +6,6 @@ import { PageHeader } from "@/components/shell/PageHeader";
 export const metadata = { title: "Earn", description: "Published rates, clear payout rules. Earn from every view." };
 
 const FAQ: [string, string][] = [
-  ["How do Premium sales pay?", "Visitors can buy Premium to remove ads. When they buy from one of your pastes or your Premium link, you get 50% of the plan price (before tax) from that sale and every renewal, and 70% from your 6th sale of the day (UTC). Premium visitors open your pastes without unlocking, so those views don't add unlock earnings."],
   ["What counts as a paid view?", `A real visitor who keeps your earning paste open for a few seconds. Pastes open straight away, with no steps. Each IP address counts once per paste every ${EARN.uniqueWindowHours} hours, for views and earnings. Bots, scripts and your own visits don't count.`],
   ["What do visitors have to do?", "Nothing. Every paste opens straight away. Earning pastes show an ad beside the content, and that ad pays you."],
   ["When do I get paid?", `Request a cashout from $${EARN.payoutMinimumUsd}. We aim to pay within ${EARN.payoutTargetDays} business days and show every request's status in your dashboard.`],
@@ -17,7 +16,7 @@ const FAQ: [string, string][] = [
 
 export default function EarnPage() {
   return (
-    <div className="mx-auto w-full max-w-[1190px] px-4 pb-20 sm:px-8">
+    <div className="mx-auto w-full max-w-[1320px] px-4 pb-20 pt-10 sm:px-8 sm:pt-12">
       <PageHeader
         title="Earn from every view of your pastes"
         sub="Share a link anywhere. Visitors open your paste straight away, an ad shows beside it, and you get paid per unique view at the rates below."

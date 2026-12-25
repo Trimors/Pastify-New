@@ -5,7 +5,7 @@ export const metadata = { title: "Pricing" };
 
 export default function PricingPage() {
   return (
-    <div className="mx-auto w-full max-w-[1190px] px-4 pb-20 sm:px-8">
+    <div className="mx-auto w-full max-w-[1320px] px-4 pb-20 pt-10 sm:px-8 sm:pt-12">
       <PageHeader title="Free to paste. Free to earn." sub="Pastify makes money from ads shown beside earning pastes. Creators never pay." />
       <div className="grid gap-4 md:grid-cols-2">
         <div className="card p-6">
@@ -33,14 +33,6 @@ export default function PricingPage() {
           </ul>
           <Link href="/signup" className="btn btn-primary relative mt-6">Create account</Link>
         </div>
-      </div>
-      <div className="card mt-4 flex flex-wrap items-center justify-between gap-4 p-6">
-        <div>
-          <p className="label">Visitors</p>
-          <p className="text-lg font-semibold">Premium: no ads</p>
-          <p className="text-sm text-muted">From $2.99/month on the yearly plan. Creators get 50–70% of the price.</p>
-        </div>
-        <Link href="/premium" className="btn btn-secondary">See Premium</Link>
       </div>
     </div>
   );
