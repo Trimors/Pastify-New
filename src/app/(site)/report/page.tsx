@@ -31,7 +31,7 @@ async function submit(form: FormData) {
 export default async function ReportPage({ searchParams }: { searchParams: Promise<{ slug?: string; kind?: string; sent?: string }> }) {
   const { slug, kind, sent } = await searchParams;
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 pb-20 sm:px-8">
+    <div className="mx-auto w-full max-w-2xl px-4 pb-20 pt-10 sm:px-8 sm:pt-12">
       <PageHeader title="Report abuse" sub="We review every report. Content that breaks the policy is removed and creators lose earnings from it." />
       {sent === "1" ? (
         <p className="card p-6 text-ok">Report sent. Thank you.</p>

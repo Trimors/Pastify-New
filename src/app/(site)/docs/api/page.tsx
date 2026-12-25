@@ -37,7 +37,7 @@ const endpoints: { m: string; p: string; d: string; body?: string; res?: string 
 
 export default function ApiDocs() {
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 pb-20 sm:px-8">
+    <div className="mx-auto w-full max-w-4xl px-4 pb-20 pt-10 sm:px-8 sm:pt-12">
       <PageHeader title="API" sub={<>JSON over HTTPS. Create a key in <Link href="/dashboard/api" className="text-rose hover:underline">Dashboard → API</Link> and send it as a bearer token. Limit: 120 requests per minute per account.</>} />
       <pre className="card mt-6 overflow-x-auto p-4 font-mono text-[13px] leading-6">{`curl ${B}/api/v1/pastes \\
   -H "Authorization: Bearer pf_your_key" \\

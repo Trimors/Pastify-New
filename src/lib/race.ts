@@ -21,14 +21,14 @@ export function raceState(r: { startsAt: Date; endsAt: Date }) {
 }
 
 /**
- * Creators ranked by what they earned inside the race window: paid views plus their
- * share of Premium sales, minus refunds. Suspended accounts are left out.
+ * Creators ranked by what they earned from paid views inside the race window.
+ * Suspended accounts are left out.
  */
 export async function leaderboard(r: { startsAt: Date; endsAt: Date; prizes: number[] }, limit = 25): Promise<RaceRow[]> {
   const rows = await db.$queryRaw<{ userId: string; username: string; displayName: string | null; show: boolean; earned: bigint }[]>`
     SELECT l."userId", u.username, u."displayName", u."showOnLeaderboard" AS show, SUM(l."amountMicros") AS earned
     FROM "LedgerEntry" l JOIN "User" u ON u.id = l."userId"
-    WHERE l.type IN ('EARNING', 'PREMIUM_SALE', 'PREMIUM_REFUND')
+    WHERE l.type = 'EARNING'
       AND l."createdAt" >= ${r.startsAt} AND l."createdAt" < ${r.endsAt}
       AND u.status = 'ACTIVE'
     GROUP BY l."userId", u.username, u."displayName", u."showOnLeaderboard"

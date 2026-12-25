@@ -24,7 +24,7 @@ const ROWS: [string, string, string][] = [
 
 export default function SwitchPage() {
   return (
-    <div className="mx-auto w-full max-w-[1190px] px-4 pb-20 sm:px-8">
+    <div className="mx-auto w-full max-w-[1320px] px-4 pb-20 pt-10 sm:px-8 sm:pt-12">
       <PageHeader
         title="Moving from Paster"
         sub="Paster has said it is being discontinued and no longer gets updates. Pastify has the same kind of editor, plus code highlighting, privacy options and earnings you can check against public rates."

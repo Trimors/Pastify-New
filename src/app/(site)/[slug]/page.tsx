@@ -8,7 +8,6 @@ import { hasGrant } from "@/lib/grant";
 import { highlight } from "@/lib/highlight";
 import { richToText, sanitizeRich } from "@/lib/rich";
 import { isExpired } from "@/lib/pastes";
-import { isPremium, paddleReady } from "@/lib/premium";
 import { languageLabel } from "@/lib/languages";
 import { SITE_HOST, SITE_URL } from "@/lib/config";
 import { bytes, compact, relTime, shortDate, timeLeft } from "@/lib/format";
@@ -58,11 +57,10 @@ export default async function PastePage({ params, searchParams }: Props) {
   }
 
   const needsPassword = !!p.passwordHash && !isOwner && !(await hasGrant("pw", p.id));
-  const premium = isPremium(user);
   const burnGate = p.burnAfterRead && !isOwner;
   const showContent = !needsPassword && !burnGate;
   // Earning pastes open straight away; the creator is paid per unique view from the ad shown beside them.
-  const showAd = showContent && p.earning && !isOwner && !premium;
+  const showAd = showContent && p.earning && !isOwner;
   const rich = p.format === "rich";
   const html = showContent && !rich ? await highlight(p.content, p.language) : null;
   const richHtml = showContent && rich ? sanitizeRich(p.content) : null;
@@ -72,7 +70,7 @@ export default async function PastePage({ params, searchParams }: Props) {
   const canEditWithCode = !isOwner && !!p.editCodeHash;
 
   return (
-    <div className="mx-auto w-full max-w-[1190px] px-4 pb-16 pt-10 sm:px-8 sm:pt-14">
+    <div className="mx-auto w-full max-w-[1320px] px-4 pb-16 pt-10 sm:px-8 sm:pt-14">
       {(created || saved) && (isOwner || editCode || saved) && (
         <div className="card-brand mb-8 space-y-3 p-4 fade-up">
           <div className="flex flex-wrap items-center gap-4">
@@ -153,15 +151,10 @@ export default async function PastePage({ params, searchParams }: Props) {
       {showAd && (
         <div className="mt-4">
           <AdSlot />
-          {paddleReady() && (
-            <p className="mt-2 text-right text-xs text-muted">
-              <a href={`/premium?via=paste:${p.slug}`} className="hover:text-rose">Remove ads with Premium</a>
-            </p>
-          )}
         </div>
       )}
 
-      {showContent && !isOwner && <ViewBeacon slug={p.slug} token={p.earning && !premium ? viewToken(p.id) : undefined} minSeconds={PAID_VIEW_MIN_SECONDS} bits={PAID_VIEW_POW_BITS} />}
+      {showContent && !isOwner && <ViewBeacon slug={p.slug} token={p.earning ? viewToken(p.id) : undefined} minSeconds={PAID_VIEW_MIN_SECONDS} bits={PAID_VIEW_POW_BITS} />}
 
       {!isOwner && (
         <p className="mt-6 text-right text-xs text-muted">

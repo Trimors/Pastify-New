@@ -5,7 +5,7 @@ import { shortDate } from "@/lib/format";
 import { Page, PageHeader } from "@/components/shell/PageHeader";
 import { Icon } from "@/components/Icon";
 
-export const metadata = { title: "Leaderboard", description: "Pastify creator race: top earners win prizes on top of their earnings." };
+export const metadata = { title: "Leaderboard", description: "Pastify creator races: top earners win prizes on top of their earnings." };
 export const dynamic = "force-dynamic";
 
 const dollars = (cents: number) => `$${(cents / 100).toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
@@ -16,7 +16,7 @@ export default async function RacePage() {
     return (
       <Page>
         <PageHeader title="Leaderboard" sub="Creator races with prizes on top of your normal earnings." />
-        <div className="card flex flex-col items-center gap-3 p-12 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-line-strong p-12 text-center">
           <span className="icon-tile"><Icon name="trophy" /></span>
           <p className="font-medium">No race running right now</p>
           <p className="max-w-md text-sm text-muted">When a race starts, the creators who earn the most during it win prizes. Keep sharing your pastes so you&apos;re ready.</p>
@@ -29,67 +29,85 @@ export default async function RacePage() {
   const state = raceState(race);
   const rows = await leaderboard(race, Math.max(25, race.prizes.length));
   const pool = race.prizes.reduce((a, b) => a + b, 0);
-  const [first, second, third] = rows;
-  const podium = [second, first, third];
+  const top = rows[0]?.earnedMicros ?? 1n;
+  const total = race.endsAt.getTime() - race.startsAt.getTime();
+  const done = Math.min(100, Math.max(0, ((Date.now() - race.startsAt.getTime()) / total) * 100));
 
   return (
     <Page>
-      <PageHeader title={race.title} sub={race.description || `Prizes go to the top ${race.prizes.length} creators by earnings during the race, on top of what they already earn.`} />
+      <PageHeader title={race.title} sub={race.description || "Earn the most during the race and win a prize on top of your normal earnings."} />
 
-      <div className="card mb-10 p-5">
-        <p className="flex items-center gap-2 text-sm font-semibold"><Icon name="shield" className="text-rose" /> How does it work?</p>
-        <div className="mt-3 space-y-2 text-sm leading-relaxed text-muted">
-          <p>Creators are ranked by what they earn between {shortDate(race.startsAt)} and {shortDate(race.endsAt)}: paid views of earning pastes plus their share of Premium sales, minus refunds.</p>
-          <p>When the race ends, prizes are added to the winners&apos; Pastify balance and can be cashed out like any other earnings. Fake or bought traffic doesn&apos;t count and disqualifies the account.</p>
-        </div>
-      </div>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <section className="overflow-hidden rounded-xl border border-line bg-surface">
+          <div className="flex items-center justify-between border-b border-line px-5 py-3">
+            <p className="text-sm font-semibold">Standings</p>
+            <p className="text-xs text-faint">Top {Math.max(25, race.prizes.length)}</p>
+          </div>
+          {rows.length === 0 ? (
+            <p className="p-10 text-center text-sm text-muted">{state === "upcoming" ? "The race hasn't started yet." : "No earnings yet. The first creator to earn takes the top spot."}</p>
+          ) : (
+            <ol>
+              {rows.map((r) => {
+                const pct = Number((r.earnedMicros * 1000n) / (top || 1n)) / 10;
+                return (
+                  <li key={r.userId} className="flex items-center gap-4 border-t border-line px-5 py-3 first:border-t-0">
+                    <span className={`w-7 shrink-0 text-center font-mono text-sm ${r.place <= 3 ? "font-semibold text-rose" : "text-faint"}`}>{r.place}</span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <span className="truncate text-sm">{r.name}</span>
+                        <span className="shrink-0 font-mono text-xs text-muted">{usd(r.earnedMicros)}</span>
+                      </div>
+                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-3">
+                        <div className={`h-full rounded-full ${r.place === 1 ? "bg-gradient" : "bg-rose/50"}`} style={{ width: `${Math.max(2, pct)}%` }} />
+                      </div>
+                    </div>
+                    <span className={`w-16 shrink-0 text-right font-mono text-sm ${r.prizeCents ? "" : "text-faint"}`}>{r.prizeCents ? dollars(r.prizeCents) : "—"}</span>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+        </section>
 
-      <div className="mb-8 flex flex-wrap items-center justify-center gap-3">
-        <span className="pill !px-4 !py-2 !text-sm">{dollars(pool)} prize pool</span>
-        <span className={`pill !px-4 !py-2 !text-sm ${state === "live" ? "!border-ok/40 text-ok" : ""}`}>
-          {state === "live" ? `Live · ends ${shortDate(race.endsAt)}` : state === "upcoming" ? `Starts ${shortDate(race.startsAt)}` : race.paidAt ? "Finished · prizes paid" : "Finished · prizes being paid"}
-        </span>
-      </div>
-
-      {rows.length === 0 ? (
-        <p className="card p-10 text-center text-sm text-muted">{state === "upcoming" ? "The race hasn't started yet." : "No earnings yet. The first creator to earn takes the top spot."}</p>
-      ) : (
-        <>
-          <div className="mx-auto mb-8 grid max-w-3xl grid-cols-3 items-end gap-3">
-            {podium.map((r, i) =>
-              r ? (
-                <div key={r.userId} className={`card flex flex-col items-center gap-2 p-4 text-center ${r.place === 1 ? "card-brand pb-6 pt-7" : ""}`}>
-                  <span className={`flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold ${r.place === 1 ? "bg-gradient text-white" : "bg-surface-3"}`}>{r.place}</span>
-                  <p className="w-full truncate text-sm font-medium">{r.name}</p>
-                  <p className="font-mono text-xs text-muted">{usd(r.earnedMicros)} earned</p>
-                  {r.prizeCents > 0 && <span className={`rounded-md px-2.5 py-1 text-xs font-semibold ${r.place === 1 ? "bg-bar text-white" : "bg-surface-3"}`}>{dollars(r.prizeCents)}</span>}
-                </div>
-              ) : (
-                <div key={i} />
-              ),
-            )}
+        <aside className="space-y-4 lg:sticky lg:top-[84px]">
+          <div className="rounded-xl border border-line bg-surface p-5">
+            <p className="text-xs text-muted">Prize pool</p>
+            <p className="mt-1 font-mono text-3xl">{dollars(pool)}</p>
+            <div className="mt-4 flex items-center justify-between text-xs">
+              <span className={state === "live" ? "flex items-center gap-1.5 text-ok" : "text-muted"}>
+                {state === "live" && <span className="h-1.5 w-1.5 rounded-full bg-ok" />}
+                {state === "live" ? "Live" : state === "upcoming" ? "Upcoming" : race.paidAt ? "Finished, prizes paid" : "Finished, prizes being paid"}
+              </span>
+              <span className="text-faint">{shortDate(race.startsAt)} – {shortDate(race.endsAt)}</span>
+            </div>
+            <div className="mt-2 h-1 overflow-hidden rounded-full bg-surface-3">
+              <div className="h-full rounded-full bg-paper/60" style={{ width: `${done}%` }} />
+            </div>
           </div>
 
-          <div className="card overflow-hidden">
-            <table className="w-full text-left text-sm">
-              <thead className="text-xs text-muted">
-                <tr className="border-b border-line"><th className="px-4 py-3 font-medium">Place</th><th className="px-4 font-medium">Creator</th><th className="px-4 text-right font-medium">Earned in race</th><th className="px-4 text-right font-medium">Prize</th></tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => (
-                  <tr key={r.userId} className="border-t border-line first:border-t-0">
-                    <td className="px-4 py-3 font-mono text-muted">#{r.place}</td>
-                    <td className="px-4">{r.name}</td>
-                    <td className="px-4 text-right font-mono">{usd(r.earnedMicros)}</td>
-                    <td className="px-4 text-right font-mono">{r.prizeCents > 0 ? dollars(r.prizeCents) : "—"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="rounded-xl border border-line bg-surface p-5">
+            <p className="text-sm font-semibold">Prizes</p>
+            <ul className="mt-3 space-y-1.5 text-sm">
+              {race.prizes.map((c, i) => (
+                <li key={i} className="flex justify-between">
+                  <span className="text-muted">{i + 1}{["st", "nd", "rd"][i] ?? "th"} place</span>
+                  <span className="font-mono">{dollars(c)}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-        </>
-      )}
-      <p className="mt-6 text-xs text-faint">Want to stay off the public list? Turn off “Show me on the leaderboard” in Settings and you&apos;ll appear as Anonymous creator.</p>
+
+          <div className="rounded-xl border border-line bg-surface p-5 text-sm text-muted">
+            <p className="font-semibold text-paper">Rules</p>
+            <ul className="mt-2 list-disc space-y-1.5 pl-4">
+              <li>Ranked by what you earn from paid views during the race.</li>
+              <li>Prizes go straight to your balance when it ends and cash out like normal earnings.</li>
+              <li>Fake or bought traffic doesn&apos;t count and disqualifies the account.</li>
+              <li>Prefer to stay private? Turn off “Show me on the leaderboard” in Settings.</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
     </Page>
   );
 }

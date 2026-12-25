@@ -8,7 +8,7 @@ import { cloneAction, createPasteAction, loadTemplateAction } from "../(site)/ne
 
 export const dynamic = "force-dynamic";
 
-/** Home is the editor. Everything else lives one click away in the top bar and help menu. */
+/** Home is the editor with its settings panel. */
 export default async function Home() {
   const user = await getUser();
   const [folders, templates] = user
@@ -19,7 +19,14 @@ export default async function Home() {
     : [[], []];
 
   return (
-    <div id="new" className="mx-auto w-full max-w-[1190px] px-4 pb-16 pt-10 sm:px-8 sm:pt-14">
+    <div id="new" className="mx-auto w-full max-w-[1320px] px-4 pb-16 pt-6 sm:px-8 sm:pt-8">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted">
+          <span className="font-medium text-paper">Paste. Share. Earn.</span>{" "}
+          {user ? "Turn on “Earn from views” and get paid for every unique view." : <>Free, no account needed. <Link href="/signup" className="text-rose hover:underline">Sign up</Link> to earn up to ${RATE_TIERS[0].cpm.toFixed(2)} per 1,000 views.</>}
+        </p>
+        <Link href="/switch" className="text-xs text-faint hover:text-paper">Moving from Paster? →</Link>
+      </div>
       <PasteEditor
         mode="create"
         action={createPasteAction}
@@ -30,14 +37,6 @@ export default async function Home() {
         templates={templates}
         expiryOptions={EXPIRY_OPTIONS.map(({ id, label }) => ({ id, label }))}
       />
-      <p className="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-xs text-faint">
-        {user ? (
-          <Link href="/dashboard" className="hover:text-paper">Turn on Earning to get paid for every unique view →</Link>
-        ) : (
-          <Link href="/signup" className="hover:text-paper">Sign up to earn up to ${RATE_TIERS[0].cpm.toFixed(2)} per 1,000 views →</Link>
-        )}
-        <Link href="/switch" className="hover:text-paper">Moving from Paster?</Link>
-      </p>
     </div>
   );
 }
