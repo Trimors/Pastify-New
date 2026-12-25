@@ -1,17 +1,13 @@
-import { SiteHeader } from "@/components/SiteHeader";
+import { TopBar } from "@/components/shell/TopBar";
 import { SiteFooter } from "@/components/SiteFooter";
 
-/** The home page sits inside one large glass frame, with the header inside it. */
+/** Home is the editor and nothing else, like a good pastebin should be. */
 export default function HomeLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
-      <div className="p-1.5 sm:p-3 lg:p-5">
-        <div className="pf-frame mx-auto max-w-[1400px]">
-          <SiteHeader />
-          <main>{children}</main>
-        </div>
-      </div>
+    <div className="flex min-h-screen flex-col">
+      <TopBar />
+      <main className="flex-1">{children}</main>
       <SiteFooter />
-    </>
+    </div>
   );
 }

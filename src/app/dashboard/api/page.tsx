@@ -5,6 +5,7 @@ import { relTime } from "@/lib/format";
 import { NewKeyForm } from "@/components/NewKeyForm";
 import { DeleteButton } from "@/components/DeleteButton";
 import { newKey, revokeKey } from "./actions";
+import { PageHeader } from "@/components/shell/PageHeader";
 
 export const metadata = { title: "API" };
 
@@ -12,13 +13,8 @@ export default async function ApiPage() {
   const user = await requireUser();
   const keys = await db.apiKey.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" } });
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">API</h1>
-        <p className="text-sm text-muted">
-          Create and manage pastes from your own tools. <Link href="/docs/api" className="text-rose hover:underline">Read the API docs</Link>
-        </p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader title="API access" sub={<>Create and manage pastes from your own tools. <Link href="/docs/api" className="text-rose hover:underline">Read the API docs</Link></>} />
       <section className="card p-5">
         <p className="mb-3 font-semibold">New key</p>
         <NewKeyForm action={newKey} />

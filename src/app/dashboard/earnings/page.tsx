@@ -6,6 +6,7 @@ import { usd, MICROS } from "@/lib/money";
 import { shortDate } from "@/lib/format";
 import { CashoutForm, PayoutMethodForm } from "@/components/EarningsForms";
 import { cashout, savePayoutMethod } from "./actions";
+import { PageHeader } from "@/components/shell/PageHeader";
 
 export const metadata = { title: "Earnings" };
 
@@ -40,8 +41,8 @@ export default async function EarningsPage() {
           : undefined;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <h1 className="text-3xl font-bold tracking-tight">Earnings</h1>
+    <div className="space-y-6">
+      <PageHeader title="Monetization" sub="Your balance, cashouts and where your earnings came from." />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Box k="Available" v={usd(balance)} accent />
         <Box k="In progress" v={usd(pendingSum)} />

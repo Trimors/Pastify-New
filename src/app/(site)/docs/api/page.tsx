@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SITE_URL } from "@/lib/config";
+import { PageHeader } from "@/components/shell/PageHeader";
 
 export const metadata = { title: "API docs" };
 
@@ -36,11 +37,8 @@ const endpoints: { m: string; p: string; d: string; body?: string; res?: string 
 
 export default function ApiDocs() {
   return (
-    <div className="mx-auto max-w-4xl px-4 py-12">
-      <h1 className="text-4xl font-extrabold tracking-tight">API</h1>
-      <p className="mt-3 text-muted">
-        JSON over HTTPS. Create a key in <Link href="/dashboard/api" className="text-rose hover:underline">Dashboard → API</Link> and send it as a bearer token. Limit: 120 requests per minute per account.
-      </p>
+    <div className="mx-auto w-full max-w-4xl px-4 pb-20 sm:px-8">
+      <PageHeader title="API" sub={<>JSON over HTTPS. Create a key in <Link href="/dashboard/api" className="text-rose hover:underline">Dashboard → API</Link> and send it as a bearer token. Limit: 120 requests per minute per account.</>} />
       <pre className="card mt-6 overflow-x-auto p-4 font-mono text-[13px] leading-6">{`curl ${B}/api/v1/pastes \\
   -H "Authorization: Bearer pf_your_key" \\
   -H "Content-Type: application/json" \\

@@ -32,19 +32,9 @@ export function ShareButtons({ url, title }: { url: string; title: string }) {
   );
 }
 
-const SHORTCUTS: [string, string][] = [
-  ["E", "Edit"],
-  ["C", "Copy content"],
-  ["Q", "Copy link"],
-  ["R", "Raw"],
-  ["Shift T", "Share to Telegram"],
-  ["Shift R", "Share to Reddit"],
-  ["Shift X", "Share to X"],
-];
 
 export function PasteShortcuts({ url, title, copyText, editHref, rawHref }: { url: string; title: string; copyText: string | null; editHref: string | null; rawHref: string | null }) {
   const [toast, setToast] = useState<string | null>(null);
-  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const l = shareLinks(url, title);
@@ -65,7 +55,6 @@ export function PasteShortcuts({ url, title, copyText, editHref, rawHref }: { ur
       else if (k === "r" && rawHref) window.location.href = rawHref;
       else if (k === "q") navigator.clipboard.writeText(url).then(() => flash("Link copied."), () => {});
       else if (k === "c" && copyText !== null && !window.getSelection()?.toString()) navigator.clipboard.writeText(copyText).then(() => flash("Copied."), () => {});
-      else if (k === "?") setOpen((o) => !o);
       else return;
       e.preventDefault();
     }
@@ -75,21 +64,7 @@ export function PasteShortcuts({ url, title, copyText, editHref, rawHref }: { ur
 
   return (
     <div className="relative">
-      <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-        Shortcuts <kbd className="rounded border border-line px-1 font-mono text-[10px]">?</kbd>
-      </button>
-      {open && (
-        <div className="card absolute bottom-full right-0 z-20 mb-2 w-56 p-3 text-sm fade-up">
-          <ul className="space-y-1.5">
-            {SHORTCUTS.map(([k, d]) => (
-              <li key={k} className="flex justify-between gap-3">
-                <span className="text-muted">{d}</span>
-                <kbd className="rounded border border-line px-1.5 font-mono text-xs">{k}</kbd>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <span className="text-xs text-faint">Press <kbd>?</kbd> for shortcuts</span>
       {toast && <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg border border-line bg-surface-2 px-4 py-2 text-sm shadow-xl fade-up" role="status">{toast}</div>}
     </div>
   );

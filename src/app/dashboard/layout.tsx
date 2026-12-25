@@ -1,34 +1,31 @@
-import Link from "next/link";
 import { requireUser } from "@/lib/auth";
-import { Logo } from "@/components/Logo";
-import { DashNav } from "@/components/DashNav";
+import { TopBar } from "@/components/shell/TopBar";
+import { Tabs } from "@/components/shell/Tabs";
+import { SiteFooter } from "@/components/SiteFooter";
 
 export const dynamic = "force-dynamic";
 
+const TABS = [
+  { href: "/dashboard", label: "Analytics" },
+  { href: "/dashboard/realtime", label: "Realtime" },
+  { href: "/dashboard/vault", label: "Pastes" },
+  { href: "/dashboard/templates", label: "Templates" },
+  { href: "/dashboard/earnings", label: "Earnings" },
+  { href: "/dashboard/premium", label: "Premium sales" },
+  { href: "/dashboard/referrals", label: "Referrals" },
+  { href: "/dashboard/api", label: "API" },
+  { href: "/dashboard/settings", label: "Settings" },
+];
+
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
+  const tabs = user.role === "ADMIN" ? [...TABS, { href: "/admin", label: "Admin" }] : TABS;
   return (
-    <div className="lg:flex">
-      <aside className="glass-bar border-b border-line lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:flex-col lg:border-b-0 lg:border-r">
-        <div className="flex items-center justify-between p-4 lg:block lg:p-5">
-          <Logo href="/dashboard" />
-          <Link href="/new" className="btn btn-primary btn-sm lg:mt-5 lg:w-full">New paste</Link>
-        </div>
-        <div className="px-3 pb-3 lg:flex-1">
-          <DashNav isAdmin={user.role === "ADMIN"} />
-        </div>
-        <div className="hidden border-t border-line p-4 lg:block">
-          <p className="truncate text-sm font-semibold">@{user.username}</p>
-          <p className="truncate text-xs text-muted">{user.email}</p>
-          <div className="mt-3 flex gap-2">
-            <Link href={`/u/${user.username}`} className="btn btn-ghost btn-sm !px-2">Profile</Link>
-            <form action="/logout" method="post">
-              <button className="btn btn-ghost btn-sm !px-2">Log out</button>
-            </form>
-          </div>
-        </div>
-      </aside>
-      <main className="min-w-0 flex-1 px-4 py-8 lg:px-10">{children}</main>
+    <div className="flex min-h-screen flex-col">
+      <TopBar />
+      <Tabs items={tabs} exact={["/dashboard"]} />
+      <main className="mx-auto w-full max-w-[1190px] flex-1 px-4 pb-20 pt-8 sm:px-8">{children}</main>
+      <SiteFooter />
     </div>
   );
 }

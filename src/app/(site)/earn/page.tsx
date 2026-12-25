@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { EARN, RATE_TIERS } from "@/lib/config";
 import { countryName, flag } from "@/lib/geo";
+import { PageHeader } from "@/components/shell/PageHeader";
 
 export const metadata = { title: "Earn", description: "Published rates, clear payout rules. Earn from every view." };
 
@@ -16,19 +17,15 @@ const FAQ: [string, string][] = [
 
 export default function EarnPage() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12">
-      <div className="max-w-2xl">
-        <p className="label !text-rose">For creators</p>
-        <h1 className="text-5xl font-extrabold tracking-[-0.03em]">Earn from every view of your pastes.</h1>
-        <p className="mt-4 text-lg text-muted">Share a link anywhere. Visitors open your paste straight away, an ad shows beside it, and you get paid per unique view at the rates below.</p>
-        <div className="mt-6 flex gap-3">
-          <Link href="/signup" className="btn btn-primary">Start earning</Link>
-          <Link href="/new" className="btn btn-secondary">Create paste</Link>
-        </div>
-      </div>
+    <div className="mx-auto w-full max-w-[1190px] px-4 pb-20 sm:px-8">
+      <PageHeader
+        title="Earn from every view of your pastes"
+        sub="Share a link anywhere. Visitors open your paste straight away, an ad shows beside it, and you get paid per unique view at the rates below."
+        actions={<><Link href="/signup" className="btn btn-primary btn-sm">Start earning</Link><Link href="/" className="btn btn-secondary btn-sm">Create paste</Link></>}
+      />
 
       <section id="rates" className="mt-16 scroll-mt-20">
-        <h2 className="text-3xl font-bold tracking-tight">Rates</h2>
+        <h2 className="text-xl font-semibold tracking-tight">Rates</h2>
         <p className="mt-2 text-muted">What you earn per 1,000 unique paid views, by the visitor&apos;s country. Rates can change; changes are posted here first.</p>
         <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {RATE_TIERS.map((t) => (
@@ -65,7 +62,7 @@ export default function EarnPage() {
       </section>
 
       <section className="mt-16">
-        <h2 className="text-3xl font-bold tracking-tight">Questions</h2>
+        <h2 className="text-xl font-semibold tracking-tight">Questions</h2>
         <div className="mt-6 grid gap-3 md:grid-cols-2">
           {FAQ.map(([q, a]) => (
             <div key={q} className="card p-5">

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Icon } from "./Icon";
 
 type Plan = { id: string; label: string; perMonth: number; billed: number; every: string };
 type Start = (plan: string, via: string | null, ref: string | null) => Promise<{ error?: string; priceId?: string; email?: string; customData?: Record<string, string> }>;
@@ -18,12 +19,16 @@ declare global {
 const TOKEN = process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN || "";
 const ENV = process.env.NEXT_PUBLIC_PADDLE_ENV === "production" ? "production" : "sandbox";
 
+/** Plan picker: choose a row, then Continue opens Paddle's checkout. */
 export function PremiumCheckout({ plans, start, via, refCode, loggedIn, enabled, nextUrl }: { plans: Plan[]; start: Start; via: string | null; refCode: string | null; loggedIn: boolean; enabled: boolean; nextUrl: string }) {
   const router = useRouter();
-  const [busy, setBusy] = useState<string | null>(null);
+  const [plan, setPlan] = useState(plans[plans.length - 1]?.id ?? "yearly");
+  const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const [done, setDone] = useState(false);
+  const monthly = plans.find((p) => p.every === "month")?.perMonth ?? 0;
+  const chosen = plans.find((p) => p.id === plan);
 
   useEffect(() => {
     if (!enabled || !TOKEN) return;
@@ -39,7 +44,6 @@ export function PremiumCheckout({ plans, start, via, refCode, loggedIn, enabled,
         eventCallback: (e) => {
           if (e.name === "checkout.completed") {
             setDone(true);
-            // Access is granted by the webhook; give it a moment, then refresh.
             setTimeout(() => router.refresh(), 4000);
           }
         },
@@ -49,15 +53,12 @@ export function PremiumCheckout({ plans, start, via, refCode, loggedIn, enabled,
     document.head.appendChild(s);
   }, [enabled, router]);
 
-  async function buy(plan: string) {
+  async function buy() {
     setErr(null);
-    if (!loggedIn) {
-      router.push(`/signup?next=${encodeURIComponent(nextUrl)}`);
-      return;
-    }
-    setBusy(plan);
+    if (!loggedIn) return router.push(`/signup?next=${encodeURIComponent(nextUrl)}`);
+    setBusy(true);
     const r = await start(plan, via, refCode);
-    setBusy(null);
+    setBusy(false);
     if (r.error === "login") return router.push(`/login?next=${encodeURIComponent(nextUrl)}`);
     if (r.error) return setErr(r.error);
     if (!window.Paddle) return setErr("Checkout didn't load. Turn off blockers for this page and try again.");
@@ -71,26 +72,42 @@ export function PremiumCheckout({ plans, start, via, refCode, loggedIn, enabled,
 
   return (
     <div>
-      {done && <p className="mb-6 rounded-lg border border-ok/30 bg-ok/10 p-4 text-sm text-ok">Payment received. Premium switches on within a minute.</p>}
-      <div className="grid gap-4 md:grid-cols-3">
-        {plans.map((p) => {
-          const best = p.id === "yearly";
+      {done && <p className="mb-4 rounded-lg border border-ok/30 bg-ok/10 p-3 text-sm text-ok">Payment received. Premium switches on within a minute.</p>}
+      <div role="radiogroup" aria-label="Plan" className="space-y-3">
+        {[...plans].reverse().map((p) => {
+          const on = plan === p.id;
+          const save = monthly && p.perMonth < monthly ? Math.round((1 - p.perMonth / monthly) * 100) : 0;
           return (
-            <div key={p.id} className={`spot lift relative flex flex-col rounded-[1.6rem] p-6 ${best ? "glass-brand" : "glass-tile"}`}>
-              {best && <span className="chip chip-earning absolute right-4 top-4">Best value</span>}
-              <p className="label">{p.label}</p>
-              <p className="font-mono text-4xl">${p.perMonth.toFixed(2)}<span className="text-base text-muted">/mo</span></p>
-              <p className={`mt-1 flex-1 text-sm ${best ? "text-white/80" : "text-muted"}`}>
-                {p.every === "month" ? "Billed monthly." : `$${p.billed.toFixed(2)} billed every ${p.every}.`} Renews at the same price. Cancel any time.
-              </p>
-              <button onClick={() => buy(p.id)} disabled={!!busy || !enabled || (loggedIn && !ready)} className={`btn mt-6 ${best ? "btn-primary" : "btn-secondary"}`}>
-                {!enabled ? "Coming soon" : busy === p.id ? "Opening…" : loggedIn ? `Get ${p.label}` : "Sign up to continue"}
-              </button>
-            </div>
+            <button
+              key={p.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => setPlan(p.id)}
+              className={`flex w-full items-center justify-between gap-4 rounded-lg border px-4 py-3.5 text-left transition-colors ${on ? "border-rose/70 bg-[#2a0f2a]" : "border-line-strong bg-surface-2 hover:border-rose/40"}`}
+            >
+              <span>
+                <span className="flex items-center gap-2">
+                  <span className={`font-medium ${on ? "text-rose" : ""}`}>{p.label}</span>
+                  {save > 0 && <span className="rounded bg-bar px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">Save {save}%</span>}
+                </span>
+                <span className="block text-xs text-muted">{p.every === "month" ? "Billed monthly" : `$${p.billed.toFixed(2)} billed every ${p.every}`}</span>
+              </span>
+              <span className="text-right">
+                <span className="font-mono text-2xl font-medium">${p.perMonth.toFixed(2)}</span>
+                <span className="block text-xs text-muted">/month</span>
+              </span>
+            </button>
           );
         })}
       </div>
-      {err && <p className="mt-4 text-sm text-bad">{err}</p>}
+      <button onClick={buy} disabled={busy || !enabled || (loggedIn && !ready)} className="btn btn-primary mt-4 w-full !py-3">
+        {!enabled ? "Coming soon" : busy ? "Opening…" : loggedIn ? "Continue" : "Sign up to continue"} {enabled && !busy && <Icon name="arrow" size={14} />}
+      </button>
+      <p className="mt-3 text-center text-xs text-muted">
+        {chosen && (chosen.every === "month" ? `$${chosen.billed.toFixed(2)} billed monthly.` : `$${chosen.billed.toFixed(2)} billed every ${chosen.every}.`)} Renews at the same price until you cancel.
+      </p>
+      {err && <p className="mt-3 text-center text-sm text-bad">{err}</p>}
     </div>
   );
 }

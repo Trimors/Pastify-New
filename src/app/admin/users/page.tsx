@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { usd } from "@/lib/money";
 import { relTime } from "@/lib/format";
 import { adjustBalance, setUserStatus } from "../actions";
+import { PageHeader } from "@/components/shell/PageHeader";
 
 export const metadata = { title: "Users · Admin" };
 
@@ -17,6 +18,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
   const bal = new Map(balances.map((b) => [b.userId, b._sum.amountMicros ?? 0n]));
   return (
     <div className="space-y-4">
+      <PageHeader title="Users" sub="Search accounts, suspend or restore them, and adjust balances." />
       <form className="flex gap-2">
         <input name="q" defaultValue={q} placeholder="Search email or username" className="input max-w-sm" />
         <button className="btn btn-secondary btn-sm">Search</button>

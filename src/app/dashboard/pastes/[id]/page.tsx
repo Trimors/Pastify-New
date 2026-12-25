@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { EXPIRY_OPTIONS } from "@/lib/pastes";
 import { PasteEditor } from "@/components/editor/PasteEditor";
 import { cloneAction, loadTemplateAction, updatePasteAction } from "@/app/(site)/new/actions";
+import { PageHeader } from "@/components/shell/PageHeader";
 
 export const metadata = { title: "Edit paste" };
 
@@ -18,11 +19,8 @@ export default async function EditPastePage({ params }: { params: Promise<{ id: 
     db.template.findMany({ where: { userId: user.id }, orderBy: { updatedAt: "desc" }, select: { id: true, title: true }, take: 50 }),
   ]);
   return (
-    <div className="mx-auto max-w-6xl">
-      <div className="mb-6 flex items-center gap-3">
-        <h1 className="text-3xl font-bold tracking-tight">Edit paste</h1>
-        <Link href={`/${p.slug}`} className="font-mono text-sm text-rose hover:underline">/{p.slug}</Link>
-      </div>
+    <div>
+      <PageHeader title="Edit paste" sub={<Link href={`/${p.slug}`} className="font-mono text-rose hover:underline">/{p.slug}</Link>} />
       {p.status === "REMOVED" && <p className="mb-4 rounded-lg border border-bad/30 bg-bad/10 p-3 text-sm text-bad">This paste was removed by moderation and is not visible to others.</p>}
       <PasteEditor
         mode="edit"

@@ -9,6 +9,7 @@ import { changePassword, confirmTotp, deleteAccount, disableTotp, openPremiumPor
 import Link from "next/link";
 import { isPremium, PLANS } from "@/lib/premium";
 import { shortDate } from "@/lib/format";
+import { PageHeader } from "@/components/shell/PageHeader";
 
 export const metadata = { title: "Settings" };
 
@@ -20,7 +21,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const sessions = await db.session.findMany({ where: { userId: user.id, expiresAt: { gt: new Date() } }, orderBy: { createdAt: "desc" } });
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
+      <PageHeader title="Settings" sub="Profile, Premium, password, two-factor sign-in and sessions." />
 
       <Section title="Profile" desc={`Shown on your public page at /u/${user.username}.`}>
         <SimpleForm action={saveProfile} submit="Save profile">
@@ -32,6 +33,10 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             <label className="label" htmlFor="bio">Bio</label>
             <textarea id="bio" name="bio" defaultValue={user.bio ?? ""} maxLength={280} rows={3} className="input resize-none" />
           </div>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" name="showOnLeaderboard" defaultChecked={user.showOnLeaderboard} className="accent-[#D13BD0]" />
+            Show me on the leaderboard <span className="text-muted">(otherwise you appear as Anonymous creator)</span>
+          </label>
         </SimpleForm>
       </Section>
 

@@ -1,12 +1,12 @@
-import { Logo } from "@/components/Logo";
+import { TopBar } from "@/components/shell/TopBar";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center px-4 py-12">
-      <div className="relative mb-8"><Logo /></div>
-      <div className="glass-frame relative w-full max-w-sm">
-        <div className="card p-6">{children}</div>
-      </div>
+    <div className="flex min-h-screen flex-col">
+      <TopBar />
+      <main className="flex flex-1 items-start justify-center px-4 pb-16 pt-16 sm:pt-24">
+        <div className="card w-full max-w-sm p-6">{children}</div>
+      </main>
     </div>
   );
 }

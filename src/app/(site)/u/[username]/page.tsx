@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { compact } from "@/lib/format";
 import { PasteCard } from "@/components/PasteCard";
+import { PageHeader } from "@/components/shell/PageHeader";
 
 type Props = { params: Promise<{ username: string }> };
 
@@ -22,12 +23,12 @@ export default async function Profile({ params }: Props) {
     db.paste.aggregate({ where, _sum: { views: true } }),
   ]);
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <div className="flex items-center gap-5">
-        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-gradient text-3xl font-extrabold">{(u.displayName || u.username)[0].toUpperCase()}</div>
+    <div className="mx-auto w-full max-w-[1190px] px-4 pb-20 sm:px-8">
+      <div className="flex items-center gap-5 pt-10 sm:pt-14">
+        <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-gradient text-2xl font-bold text-white">{(u.displayName || u.username)[0].toUpperCase()}</div>
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">{u.displayName || u.username}</h1>
-          <p className="text-muted">@{u.username} · joined {u.createdAt.toLocaleDateString("en-GB", { month: "short", year: "numeric" })}</p>
+          <h1 className="text-2xl font-semibold tracking-tight">{u.displayName || u.username}</h1>
+          <p className="text-sm text-muted">@{u.username} · joined {u.createdAt.toLocaleDateString("en-GB", { month: "short", year: "numeric" })}</p>
         </div>
       </div>
       {u.bio && <p className="mt-4 max-w-2xl text-muted">{u.bio}</p>}

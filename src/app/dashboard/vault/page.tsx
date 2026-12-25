@@ -12,6 +12,7 @@ import { DeleteButton } from "@/components/DeleteButton";
 import { EarningChip, VisibilityChip } from "@/components/Chips";
 import { PeriodTabs } from "@/components/PeriodTabs";
 import { deletePaste } from "../actions";
+import { PageHeader } from "@/components/shell/PageHeader";
 
 export const metadata = { title: "Vault" };
 
@@ -83,13 +84,8 @@ export default async function VaultPage({ searchParams }: { searchParams: SP }) 
   const qs = (o: Record<string, string | number | undefined>) => ({ pathname: "/dashboard/vault", query: Object.fromEntries(Object.entries({ q, sort: sortKey, folder: sp.folder, period, best, ...o }).filter(([, v]) => v !== undefined && v !== "")) });
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="text-3xl font-bold tracking-tight">Vault</h1>
-        <div className="flex gap-2">
-          <Link href="/new" className="btn btn-primary btn-sm">New paste</Link>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <PageHeader title="Your pastes" sub="Search, edit and see stats for everything you've posted." actions={<Link href="/" className="btn btn-primary btn-sm">New paste</Link>} />
 
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">

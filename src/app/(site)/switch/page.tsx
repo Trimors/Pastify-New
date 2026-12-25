@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { EARN, RATE_TIERS } from "@/lib/config";
+import { PageHeader } from "@/components/shell/PageHeader";
 
 export const metadata = {
   title: "Moving from Paster",
@@ -23,19 +24,18 @@ const ROWS: [string, string, string][] = [
 
 export default function SwitchPage() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12">
-      <p className="label !text-rose">Moving from Paster</p>
-      <h1 className="max-w-3xl text-5xl font-extrabold tracking-[-0.03em]">Your pastes need a new home. Bring them here.</h1>
-      <p className="mt-4 max-w-2xl text-lg text-muted">
-        Paster has said it is being discontinued and no longer gets updates. Pastify has the same kind of editor, plus code highlighting, privacy options and earnings you can check against public rates.
-      </p>
-      <div className="mt-6 flex flex-wrap gap-3">
+    <div className="mx-auto w-full max-w-[1190px] px-4 pb-20 sm:px-8">
+      <PageHeader
+        title="Moving from Paster"
+        sub="Paster has said it is being discontinued and no longer gets updates. Pastify has the same kind of editor, plus code highlighting, privacy options and earnings you can check against public rates."
+      />
+      <div className="flex flex-wrap gap-3">
         <Link href="/signup" className="btn btn-primary">Create free account</Link>
         <Link href="/earn" className="btn btn-secondary">See rates</Link>
       </div>
 
       <section className="mt-14">
-        <h2 className="text-2xl font-bold tracking-tight">Move in three steps</h2>
+        <h2 className="text-xl font-semibold tracking-tight">Move in three steps</h2>
         <ol className="mt-6 grid gap-4 md:grid-cols-3">
           {[
             ["01", "Create your account", "Free, about a minute. Turn on two-factor sign-in in Settings while you're there."],
@@ -56,7 +56,7 @@ export default function SwitchPage() {
       </section>
 
       <section className="mt-14">
-        <h2 className="text-2xl font-bold tracking-tight">Side by side</h2>
+        <h2 className="text-xl font-semibold tracking-tight">Side by side</h2>
         <p className="mt-1 text-sm text-muted">Based on Paster&apos;s site as of November 2026.</p>
         <div className="card mt-6 overflow-x-auto">
           <table className="w-full min-w-[520px] text-left text-sm">
@@ -94,7 +94,7 @@ export default function SwitchPage() {
       </section>
 
       <section className="mt-14">
-        <h2 className="text-2xl font-bold tracking-tight">Questions</h2>
+        <h2 className="text-xl font-semibold tracking-tight">Questions</h2>
         <div className="mt-6 grid gap-3 md:grid-cols-2">
           {[
             ["What happens to my Paster balance?", "It stays with Paster. Contact Paster to withdraw it. Pastify can't see or move Paster balances."],

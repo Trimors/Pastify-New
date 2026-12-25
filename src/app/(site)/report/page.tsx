@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { clientIp } from "@/lib/auth";
 import { rateLimit } from "@/lib/ratelimit";
+import { PageHeader } from "@/components/shell/PageHeader";
 
 export const metadata = { title: "Report abuse" };
 
@@ -30,13 +31,12 @@ async function submit(form: FormData) {
 export default async function ReportPage({ searchParams }: { searchParams: Promise<{ slug?: string; kind?: string; sent?: string }> }) {
   const { slug, kind, sent } = await searchParams;
   return (
-    <div className="mx-auto max-w-lg px-4 py-12">
-      <h1 className="text-3xl font-bold tracking-tight">Report abuse</h1>
-      <p className="mt-2 text-muted">We review every report. Content that breaks the policy is removed and creators lose earnings from it.</p>
+    <div className="mx-auto w-full max-w-2xl px-4 pb-20 sm:px-8">
+      <PageHeader title="Report abuse" sub="We review every report. Content that breaks the policy is removed and creators lose earnings from it." />
       {sent === "1" ? (
-        <p className="card mt-8 p-6 text-ok">Report sent. Thank you.</p>
+        <p className="card p-6 text-ok">Report sent. Thank you.</p>
       ) : (
-        <form action={submit} className="card mt-8 space-y-4 p-6">
+        <form action={submit} className="card space-y-4 p-6">
           {sent === "limit" && <p className="text-sm text-bad">Too many reports. Try again later.</p>}
           {sent === "invalid" && <p className="text-sm text-bad">Add the link and pick a reason.</p>}
           <input type="hidden" name="kind" value={kind ?? ""} />

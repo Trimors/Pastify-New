@@ -17,7 +17,7 @@ export async function saveProfile(_: S, form: FormData): Promise<S> {
   const bio = String(form.get("bio") || "").trim().slice(0, 280) || null;
   await db.user.update({
     where: { id: user.id },
-    data: { displayName, bio },
+    data: { displayName, bio, showOnLeaderboard: form.get("showOnLeaderboard") === "on" },
   });
   revalidatePath("/dashboard/settings");
   return { ok: "Saved." };
