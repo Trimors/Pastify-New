@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { LANGUAGES } from "@/lib/languages";
 import { PasteCard } from "@/components/PasteCard";
+import { PageHeader } from "@/components/shell/PageHeader";
 
 export const metadata = { title: "Explore", description: "Public pastes from the Pastify community." };
 export const dynamic = "force-dynamic";
@@ -38,18 +39,18 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
   const link = (o: Record<string, string | number | undefined>) => ({ pathname: "/explore", query: Object.fromEntries(Object.entries({ q, tag: sp.tag, lang: sp.lang, sort, ...o }).filter(([, v]) => v)) });
   const pages = Math.ceil(total / PAGE);
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Explore</h1>
-          <p className="text-sm text-muted">Public pastes from the community.{sp.tag && <> Tagged <span className="text-rose">#{sp.tag}</span>.</>}</p>
-        </div>
+    <div className="mx-auto w-full max-w-[1190px] px-4 pb-20 sm:px-8">
+      <PageHeader
+        title="Explore"
+        sub={<>Public pastes from the community.{sp.tag && <> Tagged <span className="text-rose">#{sp.tag}</span>.</>}</>}
+        actions={
         <div className="inline-flex rounded-lg border border-line bg-surface p-1 text-xs font-semibold">
-          <Link href={link({ sort: "new", page: undefined })} className={`rounded-md px-3 py-1.5 ${sort === "new" ? "bg-surface-2" : "text-muted"}`}>Newest</Link>
-          <Link href={link({ sort: "trending", page: undefined })} className={`rounded-md px-3 py-1.5 ${sort === "trending" ? "bg-surface-2" : "text-muted"}`}>Trending</Link>
+          <Link href={link({ sort: "new", page: undefined })} className={`rounded-md px-3 py-1.5 ${sort === "new" ? "bg-surface-3" : "text-muted"}`}>Newest</Link>
+          <Link href={link({ sort: "trending", page: undefined })} className={`rounded-md px-3 py-1.5 ${sort === "trending" ? "bg-surface-3" : "text-muted"}`}>Trending</Link>
         </div>
-      </div>
-      <form className="mt-6 flex flex-wrap gap-2" action="/explore">
+        }
+      />
+      <form className="flex flex-wrap gap-2" action="/explore">
         <input type="hidden" name="sort" value={sort} />
         {sp.tag && <input type="hidden" name="tag" value={sp.tag} />}
         <input name="q" defaultValue={q} placeholder="Search pastes" className="input min-w-[200px] flex-1" />

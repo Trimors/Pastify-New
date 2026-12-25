@@ -6,6 +6,7 @@ import { richToText } from "@/lib/rich";
 import { TemplateForm } from "@/components/editor/TemplateForm";
 import { DeleteButton } from "@/components/DeleteButton";
 import { deleteTemplate, saveTemplate } from "./actions";
+import { PageHeader } from "@/components/shell/PageHeader";
 
 export const metadata = { title: "Templates" };
 
@@ -16,14 +17,8 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
   const editing = sp.edit ? templates.find((t) => t.id === sp.edit) : null;
   const showForm = !!editing || sp.new !== undefined;
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Templates</h1>
-          <p className="text-sm text-muted">Reusable paste bodies. Insert one from the editor with Insert template.</p>
-        </div>
-        {!showForm && <Link href="/dashboard/templates?new" className="btn btn-primary btn-sm">New template</Link>}
-      </div>
+    <div className="space-y-6">
+      <PageHeader title="Templates" sub="Reusable paste bodies. Insert one from the editor with Insert template." actions={!showForm && <Link href="/dashboard/templates?new" className="btn btn-primary btn-sm">New template</Link>} />
 
       {showForm && (
         <section className="card p-5">

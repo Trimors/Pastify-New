@@ -3,6 +3,7 @@ import { getUser } from "@/lib/auth";
 import { isPremium, paddleReady, PLANS, SHARE } from "@/lib/premium";
 import { shortDate } from "@/lib/format";
 import { PremiumCheckout } from "@/components/PremiumCheckout";
+import { Icon } from "@/components/Icon";
 import { startCheckout } from "./actions";
 
 export const metadata = { title: "Premium", description: "Read every paste on Pastify without ads." };
@@ -19,46 +20,57 @@ export default async function PremiumPage({ searchParams }: { searchParams: SP }
   const nextUrl = `/premium${qs ? `?${qs}` : ""}`;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12">
-      <p className="label !text-rose">Pastify Premium</p>
-      <h1 className="max-w-2xl text-5xl font-extrabold tracking-[-0.03em]">No ads. Anywhere.</h1>
-      <p className="mt-4 max-w-xl text-lg text-muted">Read every paste without ads. Part of every payment goes to the creator who brought you here.</p>
+    <div className="mx-auto w-full max-w-[880px] px-4 pb-20 pt-12 sm:px-8 sm:pt-16">
+      <div className="flex flex-col items-center text-center">
+        <Icon name="diamond" size={30} className="text-rose" />
+        <p className="eyebrow mt-4">Pastify Premium</p>
+        <h1 className="mt-3 text-2xl font-semibold tracking-tight sm:text-[1.75rem]">{active ? "You have Premium" : "Choose your plan"}</h1>
+        <p className="mt-2 text-sm text-muted">{active ? `Active until ${shortDate(user!.premiumUntil!)}.` : "Read every paste without ads. Cancel anytime from Settings."}</p>
+      </div>
 
-      {active ? (
-        <div className="glass-brand mt-10 rounded-[1.6rem] p-6">
-          <p className="font-semibold text-ok">You have Premium</p>
-          <p className="mt-1 text-sm text-muted">Active until {shortDate(user!.premiumUntil!)}. Manage or cancel it from Settings.</p>
-          <Link href="/dashboard/settings#premium" className="btn btn-secondary btn-sm mt-4">Manage Premium</Link>
+      <div className="card mt-10 grid gap-8 p-6 sm:p-8 md:grid-cols-[1.35fr_1fr]">
+        <div>
+          {active ? (
+            <div className="space-y-3">
+              <p className="text-sm text-muted">Manage your plan, payment details or cancel from Settings. You keep Premium until the end of the period you paid for.</p>
+              <Link href="/dashboard/settings#premium" className="btn btn-secondary btn-sm">Manage Premium</Link>
+            </div>
+          ) : (
+            <PremiumCheckout
+              plans={PLANS.map(({ id, label, perMonth, billed, every }) => ({ id, label, perMonth, billed, every }))}
+              start={startCheckout}
+              via={via}
+              refCode={ref}
+              loggedIn={!!user}
+              enabled={paddleReady()}
+              nextUrl={nextUrl}
+            />
+          )}
         </div>
-      ) : (
-        <div className="mt-10">
-          <PremiumCheckout
-            plans={PLANS.map(({ id, label, perMonth, billed, every }) => ({ id, label, perMonth, billed, every }))}
-            start={startCheckout}
-            via={via}
-            refCode={ref}
-            loggedIn={!!user}
-            enabled={paddleReady()}
-            nextUrl={nextUrl}
-          />
+        <div>
+          <p className="font-medium">Premium benefits</p>
+          <ul className="mt-4 space-y-3 text-sm">
+            {[
+              ["No ads", "No ad slots beside pastes, anywhere on Pastify."],
+              ["Cleaner pages", "Just the paste and nothing else."],
+              ["Premium badge", "Shown in the top bar while you browse."],
+              ["Supports creators", `Creators get ${SHARE.basePct}–${SHARE.boostedPct}% of your plan's price.`],
+            ].map(([t, d]) => (
+              <li key={t} className="flex gap-3">
+                <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-rose/60 text-rose"><Icon name="check" size={10} /></span>
+                <span>
+                  <span className="block">{t}</span>
+                  <span className="block text-xs text-muted">{d}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 text-xs text-faint">Have a gift code? Redeem it on your <Link href="/profile" className="text-rose hover:underline">Profile</Link>.</p>
         </div>
-      )}
+      </div>
 
-      <section className="mt-14 grid gap-4 md:grid-cols-3">
-        {[
-          ["Cleaner pages", "Just the paste, nothing beside it."],
-          ["No ads", "No ad slots or sponsor pages while you browse."],
-          ["Supports creators", `Creators get ${SHARE.basePct}–${SHARE.boostedPct}% of your plan's price.`],
-        ].map(([t, d]) => (
-          <div key={t} className="glass-tile spot p-5">
-            <p className="font-semibold">{t}</p>
-            <p className="mt-1 text-sm text-muted">{d}</p>
-          </div>
-        ))}
-      </section>
-
-      <p className="mt-10 text-sm text-muted">
-        Payments are handled by Paddle, our reseller, who also handles tax and receipts. Plans renew automatically at the price shown until you cancel. You can cancel any time from Settings and keep Premium until the end of the period you paid for. See the{" "}
+      <p className="mt-8 text-center text-xs text-faint">
+        Payments are handled by Paddle, our reseller, who also handles tax and receipts. Plans renew automatically at the price shown until you cancel. See the{" "}
         <Link href="/legal/terms" className="text-rose hover:underline">Terms</Link>.
       </p>
     </div>

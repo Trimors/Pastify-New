@@ -9,6 +9,7 @@ import { countryName, flag } from "@/lib/geo";
 import { EARN } from "@/lib/config";
 import { AreaChart, BarList } from "@/components/charts";
 import { PeriodTabs } from "@/components/PeriodTabs";
+import { PageHeader } from "@/components/shell/PageHeader";
 
 export const metadata = { title: "Dashboard" };
 
@@ -51,14 +52,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
   const empty = counts === 0;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Overview</h1>
-          <p className="text-sm text-muted">Signed in as @{user.username}</p>
-        </div>
-        <PeriodTabs current={period} base="/dashboard" extra={{ metric }} />
-      </div>
+    <div className="space-y-6">
+      <PageHeader title="Analytics" sub="Views, paid views and earnings across all your pastes." actions={<PeriodTabs current={period} base="/dashboard" extra={{ metric }} />} />
 
       {(sp.welcome || empty) && (
         <div className="card relative overflow-hidden p-6">
@@ -66,7 +61,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
           <p className="relative text-lg font-semibold">{sp.welcome ? "Account created." : "Nothing shared yet."} Make your first earning paste.</p>
           <p className="relative mt-1 text-sm text-muted">Create a paste with Earning on and share it anywhere. Every unique view pays you.</p>
           <div className="relative mt-4 flex flex-wrap gap-2">
-            <Link href="/new" className="btn btn-primary btn-sm">Create paste</Link>
+            <Link href="/" className="btn btn-primary btn-sm">Create paste</Link>
             <Link href="/switch" className="btn btn-secondary btn-sm">Moving from Paster?</Link>
             <Link href="/earn" className="btn btn-ghost btn-sm">See rates</Link>
           </div>

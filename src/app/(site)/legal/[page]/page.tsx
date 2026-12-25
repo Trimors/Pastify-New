@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { EARN, SITE_NAME } from "@/lib/config";
+import { PageHeader } from "@/components/shell/PageHeader";
 
 const UPDATED = "12 November 2026";
 
@@ -54,10 +55,14 @@ export default async function LegalPage({ params }: { params: Promise<{ page: st
   const p = PAGES[(await params).page];
   if (!p) notFound();
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12">
-      <h1 className="text-4xl font-extrabold tracking-tight">{p.title}</h1>
-      <p className="mt-2 text-sm text-muted">Last updated {UPDATED}</p>
-      <div className="mt-8 space-y-6">
+    <div className="mx-auto w-full max-w-3xl px-4 pb-20 sm:px-8">
+      <PageHeader title={p.title} sub={`Last updated ${UPDATED}`} />
+      <nav className="-mt-4 mb-8 flex flex-wrap gap-2 text-sm">
+        {Object.entries(PAGES).map(([k, v]) => (
+          <a key={k} href={`/legal/${k}`} className={`rounded-md border px-3 py-1.5 ${v === p ? "border-rose/50 text-paper" : "border-line text-muted hover:text-paper"}`}>{v.title}</a>
+        ))}
+      </nav>
+      <div className="space-y-6">
         {p.body.map(([h, t]) => (
           <section key={h}>
             <h2 className="text-lg font-semibold">{h}</h2>

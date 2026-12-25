@@ -6,6 +6,7 @@ import { relTime } from "@/lib/format";
 import { CopyButton } from "@/components/CopyButton";
 import { SimpleForm } from "@/components/SimpleForm";
 import { setReferralCode } from "./actions";
+import { PageHeader } from "@/components/shell/PageHeader";
 
 export const metadata = { title: "Referrals" };
 
@@ -28,11 +29,8 @@ export default async function ReferralsPage() {
   const link = `${SITE_URL}/r/${user.referralCode}`;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Referrals</h1>
-        <p className="text-sm text-muted">Earn {EARN.referralRate * 100}% of what the creators you invite earn. Paid by Pastify, not taken from them.</p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader title="Referral code" sub={`Earn ${EARN.referralRate * 100}% of what the creators you invite earn. Paid by Pastify, not taken from them.`} />
       <div className="grid gap-4 sm:grid-cols-4">
         <Box k="Commission rate" v={`${EARN.referralRate * 100}%`} />
         <Box k="Total commission" v={usd(total)} accent />

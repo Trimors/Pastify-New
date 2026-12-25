@@ -4,6 +4,7 @@ import { usd } from "@/lib/money";
 import { num, relTime } from "@/lib/format";
 import { EARN } from "@/lib/config";
 import { dismissReport, markPaid, rejectPayout, setContentStatus } from "./actions";
+import { PageHeader } from "@/components/shell/PageHeader";
 
 export const metadata = { title: "Admin" };
 
@@ -21,6 +22,7 @@ export default async function AdminHome() {
   ]);
   return (
     <div className="space-y-8">
+      <PageHeader title="Admin queue" sub="Cashouts to pay and reports to review." />
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
         <Box k="Users" v={num(users)} />
         <Box k="Pastes" v={num(pastes)} />

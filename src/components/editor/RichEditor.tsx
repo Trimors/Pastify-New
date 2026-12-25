@@ -3,6 +3,7 @@ import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/r
 import StarterKit from "@tiptap/starter-kit";
 import TextAlign from "@tiptap/extension-text-align";
 import Placeholder from "@tiptap/extension-placeholder";
+import { Icon } from "../Icon";
 
 /**
  * Rich text editor. Markdown-style shortcuts work as you type:
@@ -18,10 +19,10 @@ export function RichEditor({ value, onChange, autoFocus }: { value: string; onCh
         link: { openOnClick: false, autolink: true, defaultProtocol: "https", HTMLAttributes: { rel: "nofollow ugc noopener noreferrer", target: "_blank" } },
       }),
       TextAlign.configure({ types: ["heading", "paragraph"] }),
-      Placeholder.configure({ placeholder: "Write or paste here… Links, lists and headings keep their formatting." }),
+      Placeholder.configure({ placeholder: "Add content…" }),
     ],
     content: value,
-    editorProps: { attributes: { class: "rich-content min-h-[420px] px-5 py-4 outline-none" } },
+    editorProps: { attributes: { class: "rich-content min-h-[28vh] py-3 outline-none sm:min-h-[42vh]" } },
     onUpdate: ({ editor }) => onChange(editor.isEmpty ? "" : editor.getHTML()),
   });
 
@@ -29,7 +30,7 @@ export function RichEditor({ value, onChange, autoFocus }: { value: string; onCh
   return (
     <div>
       {editor && <Toolbar editor={editor} />}
-      <div className="max-h-[70vh] overflow-y-auto">
+      <div>
         <EditorContent editor={editor} />
       </div>
     </div>
@@ -74,7 +75,7 @@ function Toolbar({ editor }: { editor: Editor }) {
   );
   const Sep = () => <span className="mx-1 h-5 w-px bg-line" />;
   return (
-    <div className="flex flex-wrap items-center gap-0.5 border-b border-line px-2 py-1.5">
+    <div className="-mx-1 flex flex-wrap items-center gap-0.5 border-b border-line pb-1.5 opacity-80 transition-opacity focus-within:opacity-100 hover:opacity-100">
       <B on={s.bold} title="Bold (Ctrl+B)" label={<b>B</b>} run={() => c().toggleBold().run()} />
       <B on={s.italic} title="Italic (Ctrl+I)" label={<i>I</i>} run={() => c().toggleItalic().run()} />
       <B on={s.underline} title="Underline (Ctrl+U)" label={<u>U</u>} run={() => c().toggleUnderline().run()} />
@@ -86,7 +87,7 @@ function Toolbar({ editor }: { editor: Editor }) {
       <Sep />
       <B on={s.bullet} title="Bulleted list" label="•" run={() => c().toggleBulletList().run()} />
       <B on={s.ordered} title="Numbered list" label="1." run={() => c().toggleOrderedList().run()} />
-      <B on={s.quote} title="Quote" label="❝" run={() => c().toggleBlockquote().run()} />
+      <B on={s.quote} title="Quote" label={<span className="font-serif text-base leading-none">&ldquo;</span>} run={() => c().toggleBlockquote().run()} />
       <B on={s.code} title="Inline code" label={<span className="font-mono text-xs">{"<>"}</span>} run={() => c().toggleCode().run()} />
       <B on={s.codeBlock} title="Code block" label={<span className="font-mono text-xs">{"{ }"}</span>} run={() => c().toggleCodeBlock().run()} />
       <B title="Divider" label="—" run={() => c().setHorizontalRule().run()} />
@@ -94,7 +95,7 @@ function Toolbar({ editor }: { editor: Editor }) {
       <B
         on={s.link}
         title="Link"
-        label="🔗"
+        label={<Icon name="link" size={14} />}
         run={() => {
           if (s.link) return c().unsetLink().run();
           const url = window.prompt("Link address", "https://");

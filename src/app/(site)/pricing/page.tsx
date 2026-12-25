@@ -1,13 +1,13 @@
 import Link from "next/link";
+import { PageHeader } from "@/components/shell/PageHeader";
 
 export const metadata = { title: "Pricing" };
 
 export default function PricingPage() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12">
-      <h1 className="text-5xl font-extrabold tracking-[-0.03em]">Free to paste. Free to earn.</h1>
-      <p className="mt-4 max-w-xl text-lg text-muted">Pastify makes money from ads shown beside earning pastes. Creators never pay.</p>
-      <div className="mt-10 grid gap-4 md:grid-cols-2">
+    <div className="mx-auto w-full max-w-[1190px] px-4 pb-20 sm:px-8">
+      <PageHeader title="Free to paste. Free to earn." sub="Pastify makes money from ads shown beside earning pastes. Creators never pay." />
+      <div className="grid gap-4 md:grid-cols-2">
         <div className="card p-6">
           <p className="label">Anyone</p>
           <p className="font-mono text-4xl">$0</p>
@@ -17,7 +17,7 @@ export default function PricingPage() {
             <li>Expiry, passwords and burn after reading</li>
             <li>Raw and download links</li>
           </ul>
-          <Link href="/new" className="btn btn-secondary mt-6">Create paste</Link>
+          <Link href="/" className="btn btn-secondary mt-6">Create paste</Link>
         </div>
         <div className="card relative overflow-hidden border-magenta/40 p-6">
           <div className="pointer-events-none absolute inset-0 bg-gradient opacity-[0.06]" />

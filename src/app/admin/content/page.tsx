@@ -2,6 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { compact, relTime } from "@/lib/format";
 import { setContentStatus } from "../actions";
+import { PageHeader } from "@/components/shell/PageHeader";
 
 export const metadata = { title: "Content · Admin" };
 
@@ -31,6 +32,7 @@ export default async function AdminContent({ searchParams }: { searchParams: Pro
   );
   return (
     <div className="space-y-6">
+      <PageHeader title="Content" sub="Search and remove or restore any paste." />
       <form className="flex gap-2">
         <input name="q" defaultValue={q} placeholder="Slug, title or text" className="input max-w-sm" />
         <button className="btn btn-secondary btn-sm">Search</button>

@@ -5,6 +5,7 @@ import { SITE_HOST, SITE_URL } from "@/lib/config";
 import { usd } from "@/lib/money";
 import { relTime } from "@/lib/format";
 import { CopyButton } from "@/components/CopyButton";
+import { PageHeader } from "@/components/shell/PageHeader";
 
 export const metadata = { title: "Premium sales" };
 
@@ -25,14 +26,9 @@ export default async function CreatorPremiumPage() {
   const link = `${SITE_URL}/premium?ref=${user.referralCode}`;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Premium sales</h1>
-        <p className="text-sm text-muted">
-          Visitors can remove ads by buying Premium. You get {SHARE.basePct}% of the plan price (before tax) on each sale and every renewal, and {SHARE.boostedPct}% from your {SHARE.boostFromSaleOfDay}th sale of the day (UTC).
-        </p>
-        {!paddleReady() && <p className="mt-2 rounded-lg border border-warn/30 bg-warn/10 p-3 text-sm text-warn">Premium checkout isn&apos;t switched on yet. Sales will show here once it is.</p>}
-      </div>
+    <div className="space-y-6">
+      <PageHeader title="Premium sales" sub={`Visitors can remove ads by buying Premium. You get ${SHARE.basePct}% of the plan price (before tax) on each sale and every renewal, and ${SHARE.boostedPct}% from your ${SHARE.boostFromSaleOfDay}th sale of the day (UTC).`} />
+      {!paddleReady() && <p className="rounded-lg border border-warn/30 bg-warn/10 p-3 text-sm text-warn">Premium checkout isn&apos;t switched on yet. Sales will show here once it is.</p>}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Box k="Next sale pays" v={`${boosted ? SHARE.boostedPct : SHARE.basePct}%`} hint={boosted ? `${today} sales today: boosted until midnight UTC` : `${today} of ${SHARE.boostFromSaleOfDay - 1} sales today to unlock ${SHARE.boostedPct}%`} accent />

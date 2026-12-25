@@ -72,9 +72,9 @@ export default async function PastePage({ params, searchParams }: Props) {
   const canEditWithCode = !isOwner && !!p.editCodeHash;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
+    <div className="mx-auto w-full max-w-[1190px] px-4 pb-16 pt-10 sm:px-8 sm:pt-14">
       {(created || saved) && (isOwner || editCode || saved) && (
-        <div className="glass-brand mb-6 space-y-3 rounded-2xl p-4 fade-up">
+        <div className="card-brand mb-8 space-y-3 p-4 fade-up">
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex-1">
               <p className="font-semibold">{created ? "Your paste is live" : "Changes saved"}</p>
@@ -94,9 +94,9 @@ export default async function PastePage({ params, searchParams }: Props) {
         </div>
       )}
 
-      <div className="mb-4 flex flex-wrap items-start gap-4">
+      <div className="flex flex-wrap items-start gap-4">
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-2xl font-bold tracking-tight">{p.title}</h1>
+          <h1 className="truncate text-[1.75rem] font-medium tracking-tight">{p.title}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">
             <VisibilityChip v={p.visibility} />
             {p.earning && <EarningChip />}
@@ -113,21 +113,17 @@ export default async function PastePage({ params, searchParams }: Props) {
             <span>· {relTime(p.createdAt)}</span>
           </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {showContent && <CopyButton text={plain} label="Copy" />}
-          {showContent && (
-            <a href={`/${p.slug}/raw`} className="btn btn-secondary btn-sm">Raw</a>
-          )}
-          {showContent && (
-            <a href={`/${p.slug}/raw?download=1`} className="btn btn-secondary btn-sm">Download</a>
-          )}
-          <CopyButton text={url} label="Copy link" />
+        <div className="flex flex-wrap gap-1">
+          {showContent && <CopyButton text={plain} label="Copy" className="btn btn-ghost btn-sm" />}
+          {showContent && <a href={`/${p.slug}/raw`} className="btn btn-ghost btn-sm">Raw</a>}
+          {showContent && <a href={`/${p.slug}/raw?download=1`} className="btn btn-ghost btn-sm">Download</a>}
+          <CopyButton text={url} label="Copy link" className="btn btn-secondary btn-sm" />
           {isOwner && <Link href={`/dashboard/pastes/${p.id}`} className="btn btn-secondary btn-sm">Edit</Link>}
-          {canEditWithCode && <Link href={`/${p.slug}/edit`} className="btn btn-ghost btn-sm">Edit</Link>}
+          {canEditWithCode && <Link href={`/${p.slug}/edit`} className="btn btn-secondary btn-sm">Edit</Link>}
         </div>
       </div>
 
-      <div className="mb-4 flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs text-muted">
+      <div className="mb-6 mt-4 flex flex-wrap gap-x-5 gap-y-1 border-b border-line pb-5 font-mono text-xs text-muted">
         {p.filename && <span>{p.filename}</span>}
         <span>{rich ? "Rich text" : languageLabel(p.language)}</span>
         <span>{p.lineCount} lines</span>
@@ -179,9 +175,9 @@ export default async function PastePage({ params, searchParams }: Props) {
 function Notice({ title, body }: { title: string; body: string }) {
   return (
     <div className="mx-auto max-w-md px-4 py-24 text-center">
-      <h1 className="text-2xl font-bold">{title}</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
       <p className="mt-2 text-muted">{body}</p>
-      <Link href="/new" className="btn btn-primary mt-6">Create a paste</Link>
+      <Link href="/" className="btn btn-primary mt-6">Create a paste</Link>
     </div>
   );
 }

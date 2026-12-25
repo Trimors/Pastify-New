@@ -75,6 +75,8 @@ model User {
   payoutDestination String?
   /// Visitor Premium: no ads until this time.
   premiumUntil      DateTime?
+  /// Creators can hide their name on the public leaderboard (shown as "Anonymous creator").
+  showOnLeaderboard Boolean       @default(true)
   emailOnPayout     Boolean       @default(true)
   emailOnReport     Boolean       @default(true)
   createdAt         DateTime      @default(now())
@@ -86,6 +88,7 @@ model User {
   folders  Folder[]
   templates Template[]
   subscriptions Subscription[] @relation("SubscriptionBuyer")
+  redemptions   PremiumRedemption[]
   ledger   LedgerEntry[]
   payouts  Payout[]
 }
@@ -288,4 +291,44 @@ model WebhookEvent {
   id         String   @id
   type       String
   receivedAt DateTime @default(now())
+}
+
+/// A leaderboard race: creators ranked by what they earn between startsAt and endsAt.
+model Race {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+  startsAt    DateTime
+  endsAt      DateTime
+  /// Prize per place in USD cents, first place first.
+  prizes      Int[]
+  /// Set when the prizes have been credited to winners' balances.
+  paidAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([startsAt, endsAt])
+}
+
+/// A gift code that adds days of visitor Premium.
+model PremiumCode {
+  id          String              @id @default(cuid())
+  code        String              @unique
+  days        Int
+  maxUses     Int                 @default(1)
+  uses        Int                 @default(0)
+  expiresAt   DateTime?
+  note        String?
+  createdAt   DateTime            @default(now())
+  redemptions PremiumRedemption[]
+}
+
+model PremiumRedemption {
+  id        String      @id @default(cuid())
+  codeId    String
+  code      PremiumCode @relation(fields: [codeId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime    @default(now())
+
+  @@unique([codeId, userId])
 }

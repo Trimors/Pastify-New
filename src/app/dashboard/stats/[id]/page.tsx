@@ -7,6 +7,7 @@ import { SITE_URL } from "@/lib/config";
 import { ItemAnalytics } from "@/components/ItemAnalytics";
 import { PeriodTabs } from "@/components/PeriodTabs";
 import { CopyButton } from "@/components/CopyButton";
+import { PageHeader } from "@/components/shell/PageHeader";
 
 export const metadata = { title: "Analytics" };
 
@@ -20,19 +21,18 @@ export default async function ItemStatsPage({ params, searchParams }: { params: 
   if (!item) notFound();
   const base = `/dashboard/stats/${id}`;
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0">
-          <p className="label">Paste analytics</p>
-          <h1 className="truncate text-3xl font-bold tracking-tight">{item.title}</h1>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <Link href={item.href} className="btn btn-secondary btn-sm">Open</Link>
-            <Link href={item.edit} className="btn btn-secondary btn-sm">Edit</Link>
-            <CopyButton text={`${SITE_URL}${item.href}`} label="Copy link" />
-          </div>
-        </div>
-        <PeriodTabs current={period} base={base} extra={{ metric: sp.metric ?? "views" }} />
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title={item.title}
+        sub={
+          <span className="mt-1 flex flex-wrap items-center gap-2">
+            <Link href={item.href} className="btn btn-secondary btn-xs">Open</Link>
+            <Link href={item.edit} className="btn btn-secondary btn-xs">Edit</Link>
+            <CopyButton text={`${SITE_URL}${item.href}`} label="Copy link" className="btn btn-secondary btn-xs" />
+          </span>
+        }
+        actions={<PeriodTabs current={period} base={base} extra={{ metric: sp.metric ?? "views" }} />}
+      />
       <ItemAnalytics ownerId={user.id} resourceId={id} period={period} metric={sp.metric ?? "views"} base={base} />
     </div>
   );
