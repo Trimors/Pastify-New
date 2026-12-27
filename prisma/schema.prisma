@@ -62,11 +62,17 @@ model User {
   username          String        @unique
   displayName       String?
   bio               String?
-  passwordHash      String
+  /// Set once the owner opened a link we emailed them, or signed up with Google.
+  emailVerifiedAt   DateTime?
+  /// Null for accounts created with Google that never set a password.
+  passwordHash      String?
+  googleId          String?       @unique
   role              Role          @default(USER)
   status            AccountStatus @default(ACTIVE)
   totpSecret        String?
   totpEnabled       Boolean       @default(false)
+  /// sha256 of unused one-time backup codes for two-factor sign-in.
+  recoveryCodes     String[]      @default([])
   referralCode      String        @unique
   referredById      String?
   referredBy        User?         @relation("Referrals", fields: [referredById], references: [id])
@@ -81,6 +87,7 @@ model User {
   updatedAt         DateTime      @updatedAt
 
   sessions Session[]
+  emailTokens EmailToken[]
   apiKeys  ApiKey[]
   pastes   Paste[]
   folders  Folder[]
@@ -99,6 +106,26 @@ model Session {
   createdAt DateTime @default(now())
 
   @@index([userId])
+}
+
+enum EmailTokenType {
+  VERIFY
+  RESET
+  CHANGE_EMAIL
+}
+
+/// Single-use links we email: confirm address, reset password, change address.
+model EmailToken {
+  id        String         @id // sha256 of the token in the link
+  userId    String
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      EmailTokenType
+  /// Address the link was sent to.
+  email     String
+  expiresAt DateTime
+  createdAt DateTime       @default(now())
+
+  @@index([userId, type])
 }
 
 model ApiKey {
