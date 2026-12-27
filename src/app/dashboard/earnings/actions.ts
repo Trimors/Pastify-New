@@ -4,12 +4,14 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { EARN } from "@/lib/config";
+import { mailReady } from "@/lib/mail";
 import { requestPayout } from "@/lib/payouts";
 
 type S = { error?: string; ok?: string } | undefined;
 
 export async function savePayoutMethod(_: S, form: FormData): Promise<S> {
   const user = await requireUser();
+  if (mailReady() && !user.emailVerifiedAt) return { error: "Confirm your email address first. You can resend the link from Settings." };
   const method = String(form.get("method") || "");
   const destination = String(form.get("destination") || "").trim();
   if (!EARN.payoutMethods.some((m) => m.id === method)) return { error: "Pick a payout method." };

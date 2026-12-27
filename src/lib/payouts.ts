@@ -2,10 +2,12 @@ import "server-only";
 import { db } from "./db";
 import { EARN } from "./config";
 import { usdToMicros } from "./money";
+import { mailReady } from "./mail";
 
 export async function requestPayout(userId: string, amountUsd: number) {
   const user = await db.user.findUnique({ where: { id: userId } });
   if (!user) throw new Error("Account not found.");
+  if (mailReady() && !user.emailVerifiedAt) throw new Error("Confirm your email address first. You can resend the link from Settings.");
   if (!user.payoutMethod || !user.payoutDestination) throw new Error("Add a payout method first.");
   const amount = usdToMicros(amountUsd);
   if (!Number.isFinite(amountUsd) || amount < usdToMicros(EARN.payoutMinimumUsd)) throw new Error(`Minimum cashout is $${EARN.payoutMinimumUsd}.`);

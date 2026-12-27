@@ -62,7 +62,15 @@ Still on the Node.js page, open **Custom environment variables** and add these. 
 | `ADMIN_EMAIL` | your email; that account becomes admin when it signs up |
 | `IP_HEADER` | `x-real-ip` (or `cf-connecting-ip` if the domain is proxied by Cloudflare) |
 | `GEO_HEADER` | `cf-ipcountry` if proxied by Cloudflare; otherwise leave empty |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | outgoing email, see below |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in, see below |
 | `NEXT_PUBLIC_AD_SCRIPT_URL` | your display-ad script (shown beside earning pastes) |
+
+**Email** sends confirm-email links, password resets and security notices. Use any SMTP account: a mail provider such as Resend, Brevo or Postmark, or a mailbox on this Plesk server (`SMTP_HOST` must then be a name its certificate covers, or `localhost`). Use port `587`; many hosts, Hetzner included, block `25` and `465` on new servers. Set `MAIL_FROM` to e.g. `Pastify <noreply@your-domain>`, and add the SPF and DKIM records your provider gives you, or messages land in spam. Without `SMTP_HOST`, these features stay hidden.
+
+**Google sign-in**: in the [Google Cloud console](https://console.cloud.google.com/apis/credentials), set up the consent screen, then create an OAuth client of type *Web application* with the redirect URI `https://your-domain/api/auth/google/callback`. Copy its ID and secret into the two variables, and publish the consent screen so everyone can use it. Without them, the Google button stays hidden.
+
+Email and Google settings only need **Restart App**, not a new build.
 
 > **Country rates need a country header.** Plesk doesn't add one. The simplest way is to turn on Cloudflare's proxy (orange cloud) for the domain and set `GEO_HEADER=cf-ipcountry` and `IP_HEADER=cf-connecting-ip`. Without it, every visitor is paid at the "Rest of world" rate.
 

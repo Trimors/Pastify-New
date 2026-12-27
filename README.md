@@ -59,6 +59,8 @@ Engineered by Parallel7.
 
 **REST API** (`/api/v1`, bearer key, 120 requests/minute): `me`, `stats`, and full create / read / update / delete for pastes. Docs at `/docs/api`.
 
+**Accounts**: email and password (with emailed confirmation and reset links), Google sign-in, two-factor codes with backup codes, change of email, and a session list. Email needs the `SMTP_*` settings and Google needs `GOOGLE_*` (see `.env.example`); without them those options stay hidden. With email on, creators must confirm their address before cashing out.
+
 ## Run it locally
 
 Needs Node 20+ and Postgres 14+.
@@ -134,7 +136,7 @@ Also review:
 
 ## Not built yet (next steps)
 
-- **Emails** (welcome, payout paid/rejected, content removed): needs an email provider such as Resend or Postmark
+- **More emails** (payout paid/rejected, content removed): the mailer in `src/lib/mail.ts` is ready for them
 - Automatic payouts through the PayPal Payouts API or a crypto payout provider
 - World map on the dashboard
 - Custom domains for creators' links

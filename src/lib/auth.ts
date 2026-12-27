@@ -13,8 +13,17 @@ export async function hashPassword(pw: string) {
   return bcrypt.hash(pw, 11);
 }
 
-export async function verifyPassword(pw: string, hash: string) {
-  return bcrypt.compare(pw, hash);
+// Compared against when there's no password, so a missing account takes as long as a wrong password.
+const DUMMY_HASH = bcrypt.hashSync("no such account", 11);
+
+export async function verifyPassword(pw: string, hash: string | null | undefined) {
+  const ok = await bcrypt.compare(pw, hash ?? DUMMY_HASH);
+  return !!hash && ok;
+}
+
+/** Only same-site paths, so a crafted ?next= can't send people to another website. */
+export function safeNext(next: string | null | undefined, fallback = "/dashboard") {
+  return next && /^\/(?![\/\\])/.test(next) && !/[\x00-\x1f\\]/.test(next) ? next : fallback;
 }
 
 /**
